@@ -1,5 +1,16 @@
 # Design Document
 
+> **Status update (post-implementation, superseding this document):** The "fix"
+> this design calls for — narrowing `strokesForMode`/`_useDragFill` to uppercase
+> only and removing `lowercaseStrokes`/`numberStrokes` — was **not applied**.
+> Instead, development intentionally continued past this spec: drag-to-fill is
+> the shipped mechanic for all three modes (uppercase, lowercase, numbers), with
+> complete stroke data for all 26 lowercase letters and all 10 numbers. Treat the
+> "Session-type split" and "narrowed `strokesForMode`" sections below as
+> describing an earlier point in development, not the current or intended code.
+> The projection math, painter design, per-letter uppercase stroke breakdown, and
+> star-rating function described elsewhere in this document remain accurate.
+
 ## Overview
 
 The Trace It module currently has **two rendering/interaction paths already partially built** in `trace_it_screen.dart`:

@@ -1205,8 +1205,9 @@ const List<LetterData> numberLetters = [
 //  glyph area ~x:110-190, y:60-180 used by the legacy tracing data). The child
 //  drags along each stroke in order to fill it in. Single-motion letters have
 //  one stroke; letters written with pen-lifts have several, in natural writing
-//  order. Lowercase letters and numbers intentionally have NO skeletons here and
-//  keep using the legacy freehand tracing mechanic.
+//  order. Lowercase letters and numbers have their own stroke skeletons defined
+//  further below (`lowercaseStrokes`, `numberStrokes`) and use this same
+//  drag-to-fill mechanic — see `strokesForMode()` at the bottom of this file.
 
 const Map<String, List<List<Offset>>> uppercaseStrokes = {
   'A': [

@@ -1,10 +1,20 @@
 # Implementation Plan: Trace It Drag-Fill (Targeted Fix)
 
+> **Status update (post-implementation):** Task 1/1.1 below are marked `[x]` but
+> the "narrow to uppercase-only" change they describe was never applied in the
+> code, and — per a later product decision — never should be: drag-to-fill is
+> intentionally shipped for all three modes (uppercase, lowercase, numbers), with
+> complete stroke data for all of them. Task 1/1.1 are corrected to `[won't do]`
+> below; treat item 1 in the Overview's numbered list similarly. The remaining
+> tasks (star-rating extraction, threshold constant, off-path/non-active-stroke
+> feedback, data verification) are unaffected by this and still reflect real,
+> independent work items.
+
 ## Overview
 
 The guided drag-fill mechanic described in the design is **already substantially implemented** in `lib/screens/trace_it_screen.dart` (`_StrokeFillPainter`, `_onDragFillStart`/`_onDragFillUpdate`, `_completeActiveStroke`, `_completeDragFillLetter`) and `lib/data/letter_tracing_data.dart` (`uppercaseStrokes`, `strokesForMode`). This plan is therefore a **targeted fix/refactor**, not a from-scratch build. It addresses the concrete gaps between the current code and the spec:
 
-1. `strokesForMode` currently routes ALL THREE modes through stroke data, so lowercase/numbers wrongly get the drag-fill mechanic instead of staying on `_computeSmartScore` (Requirement 6 regression — highest priority).
+1. ~~`strokesForMode` currently routes ALL THREE modes through stroke data, so lowercase/numbers wrongly get the drag-fill mechanic instead of staying on `_computeSmartScore` (Requirement 6 regression — highest priority).~~ **Won't do** — this is the intended, shipped behavior; see the status note at the top of this file.
 2. `_strokeCompleteThreshold` is `0.9` in code but must be `0.85` per Requirement 2.11 / design.
 3. Star-rating math is inline in `_completeDragFillLetter` instead of the named, testable `_computeStarRating` function the design specifies.
 4. Starting a drag inside a non-active stroke's start zone isn't distinguished from missing the zone entirely (Requirement 3.4).
@@ -17,8 +27,10 @@ No new packages or assets are introduced. `flutter_test` (via the `flutter_test:
 
 ## Tasks
 
-- [x] 1. Fix the uppercase-only mode-routing regression in `letter_tracing_data.dart`
-  - [x] 1.1 Narrow `strokesForMode` to uppercase only and remove the lowercase/number stroke maps
+- [won't do] 1. Fix the uppercase-only mode-routing regression in `letter_tracing_data.dart`
+  - **Superseded**: drag-to-fill for lowercase/numbers is the intended, shipped behavior (see status
+    note above). This task and 1.1 are kept only as a record of the earlier, narrower scope; do not apply them.
+  - [won't do] 1.1 Narrow `strokesForMode` to uppercase only and remove the lowercase/number stroke maps
     - In `lib/data/letter_tracing_data.dart`, change `strokesForMode(int mode, String letter)` (currently a `switch` at the bottom of the file returning `uppercaseStrokes[letter]` / `lowercaseStrokes[letter]` / `numberStrokes[letter]`) to: `if (mode != 0) return null; return uppercaseStrokes[letter];`
     - Delete the `const Map<String, List<List<Offset>>> lowercaseStrokes = { ... }` block (under the "LOWERCASE STROKE SKELETONS" header) and the `const Map<String, List<List<Offset>>> numberStrokes = { ... }` block (under the "NUMBER STROKE SKELETONS" header) in their entirety.
     - Delete the now-redundant `List<List<Offset>>? strokesForUppercase(String letter) => uppercaseStrokes[letter];` helper (it duplicates the narrowed `strokesForMode(0, letter)`); confirm no call sites reference it before deleting (none should, per current usage in `trace_it_screen.dart`).

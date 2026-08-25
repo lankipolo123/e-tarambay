@@ -446,6 +446,12 @@ class UserProvider extends ChangeNotifier {
           return;
         }
 
+        // Mark the initial cloud pull as done now, before the reconciliation
+        // push below. `_syncToFirebase()` refuses to run while this is still
+        // false, so setting it only at the end of this block (after already
+        // calling `_syncToFirebase()`) silently dropped that push every time.
+        _hasSyncedFromCloud = true;
+
         // Restore Profile
         Map<String, dynamic> mergedProfileData = {};
 
@@ -532,8 +538,6 @@ class UserProvider extends ChangeNotifier {
         if (data.containsKey('creations') && data['creations'] is List) {
           await _progressBox.put('coloring_creations', data['creations']);
         }
-
-        _hasSyncedFromCloud = true;
       } else {
         // Document does not exist, so they are a new student in terms of progress
         _hasSyncedFromCloud = true;

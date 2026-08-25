@@ -1496,8 +1496,11 @@ class _TraceItScreenState extends State<TraceItScreen>
                         onPanUpdate: _onPanUpdate,
                         onPanEnd: _onPanEnd,
                         child: Stack(fit: StackFit.expand, children: [
-                          // Uppercase letters use the guided drag-to-fill
-                          // painter; lowercase/numbers keep the legacy painter.
+                          // Every mode (uppercase, lowercase, numbers) uses the
+                          // guided drag-to-fill painter, driven by its stroke
+                          // skeleton in letter_tracing_data.dart. The legacy
+                          // freehand painter/scoring only remains as a fallback
+                          // for a letter/number with no stroke skeleton defined.
                           CustomPaint(
                             painter: letterStrokes != null
                                 ? _StrokeFillPainter(

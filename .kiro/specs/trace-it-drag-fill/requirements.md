@@ -1,5 +1,19 @@
 # Requirements Document
 
+> **Status update (post-implementation, superseding this document):** Development
+> continued past this spec's original scope. The shipped app applies the guided
+> drag-to-fill mechanic to **all three modes** (uppercase, lowercase, numbers) —
+> `lowercaseStrokes` and `numberStrokes` in `letter_tracing_data.dart` are real,
+> complete stroke data, and `strokesForMode()`/`_useDragFill` deliberately resolve
+> for all three modes, not uppercase only. **Requirement 6 below ("Lowercase and
+> Number Tracing Remain Unaffected") was never implemented and is not the intended
+> behavior** — the legacy freehand mechanic (`_computeSmartScore`, the "Check"
+> button) is effectively dead code in the current app, reachable only as a
+> defensive fallback for a letter/number with no stroke skeleton (none currently
+> exist). The rest of this document (stroke data model, per-stroke drag
+> interaction, scoring) accurately describes the shipped behavior for all modes.
+> Kept for historical context; do not use Requirement 6 to justify future changes.
+
 ## Introduction
 
 The Trace It module currently teaches uppercase letter formation using a freehand brush-drawing gesture: the child draws anywhere on the canvas and a heuristic (`_computeSmartScore`) evaluates proximity, coverage, out-of-bounds drawing, path length, and overlap to decide whether the trace is accepted. This feature reworks uppercase letter tracing (A–Z only) into a guided, multi-stroke, drag-to-fill mechanic: the child drags along each stroke of the letter, in the letter's correct stroke order, to progressively fill it in. A stroke must be completed before the next stroke in the sequence becomes active. Scoring changes from path-fidelity heuristics to simple completion-based scoring (did the child complete every stroke, in order, without skipping, in a reasonable number of attempts).
