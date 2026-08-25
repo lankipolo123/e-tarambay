@@ -309,8 +309,19 @@ class _SundanScreenState extends State<SundanScreen>
         setState(() {
           _selectedMode = targetMode;
           _selectedIndex = targetIndex;
-          _pageController = PageController(initialPage: _selectedIndex);
           _resetTracing();
+        });
+        // Move the existing PageController to the resumed page via jumpToPage.
+        // Recreating the controller here would NOT move the viewport (Flutter
+        // transfers the old scroll position to the new controller instead of
+        // respecting its initialPage), and would leak the discarded controller
+        // since it's never disposed.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted &&
+              _pageController.hasClients &&
+              _pageController.page?.round() != targetIndex) {
+            _pageController.jumpToPage(targetIndex);
+          }
         });
       }
     } catch (e) {
