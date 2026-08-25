@@ -1,5 +1,14 @@
 # Implementation Plan
 
+> **Status update (superseded):** This plan (bundle a deterministic font asset,
+> regenerate `points` from font glyph outlines, draw the reference from `points`)
+> was **not carried out** — tasks below are marked `[-]`/`[~]` reflecting that.
+> A later, separate rework (`.kiro/specs/trace-it-drag-fill/`) fixed the same bug
+> a different way: per-character stroke polylines now drive both what's displayed
+> (`_StrokeFillPainter`) and the scoring/completion check, so they can't diverge.
+> Do not resume this plan; see the status notes in this spec's `bugfix.md` and
+> `design.md`. Kept for historical context.
+
 ## Overview
 
 This plan fixes the dual-source trace geometry bug in the "Trace It" game by establishing a single

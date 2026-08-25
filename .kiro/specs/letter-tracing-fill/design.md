@@ -1,5 +1,19 @@
 # Letter Tracing Fill Bugfix Design
 
+> **Status update (superseded):** The `Path`/`PathMetrics`-based fix designed
+> below (`LetterTracingWidget`, `TracingPainter`, `buildGuidePath`) was **not
+> implemented**. A later, separate rework (`.kiro/specs/trace-it-drag-fill/`)
+> resolved the same underlying bug via a different design: per-character stroke
+> polylines (`uppercaseStrokes`/`lowercaseStrokes`/`numberStrokes` in
+> `letter_tracing_data.dart`) feed `_StrokeFillPainter`, which is now what the
+> student actually sees, and the same polylines drive the drag gesture and
+> completion check — so display and interaction can't diverge, achieving this
+> document's Property 1 by a different construction than the one below. Treat
+> the `LetterData.points` field, `_TracePainter`, and `_computeSmartScore`
+> described here and still present in trace_it_screen.dart as dead code in the
+> current app (unreachable except as a fallback for a letter/number with no
+> stroke data — none exist today). Kept for historical context.
+
 ## Overview
 
 In the "Trace It" game (`lib/screens/trace_it_screen.dart`) every character is presented through two

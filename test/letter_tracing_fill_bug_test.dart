@@ -1,5 +1,18 @@
 // Bug Condition Exploration Test for the "letter-tracing-fill" bugfix spec.
 //
+// STATUS (superseded): the fix this test was written to validate (a hand-authored
+// `ui.Path` per character, see .kiro/specs/letter-tracing-fill/design.md) was never
+// implemented. A later, separate rework (.kiro/specs/trace-it-drag-fill/) fixed the
+// same bug differently: `_StrokeFillPainter` in trace_it_screen.dart now renders the
+// letter the student sees directly from the same per-character stroke polylines
+// (uppercaseStrokes/lowercaseStrokes/numberStrokes in letter_tracing_data.dart) that
+// drive the drag gesture and scoring, for every mode - so display and scoring can't
+// diverge. This test's model of "what's displayed" (a `Text(letter.letter)` glyph
+// compared against `LetterData.points`) no longer matches what's actually shown for
+// any letter/number with stroke data, i.e. all of them today. Treat any failure here
+// as stale rather than a live product bug; do not resume the fix this test was
+// gating. Kept for historical context.
+//
 // Property 1 (Bug Condition): Trace Geometry Does NOT Match the Displayed Letterform.
 //
 // CRITICAL: This test is written to encode the EXPECTED (post-fix) behaviour and is

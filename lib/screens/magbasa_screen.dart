@@ -1585,6 +1585,9 @@ class _StoryScreenState extends State<StoryScreen> with WidgetsBindingObserver {
   int _totalDurationMs = 0;
   int _currentPositionMs = 0;
   Timer? _fallbackTimer;
+  StreamSubscription? _positionSubscription;
+  StreamSubscription? _durationSubscription;
+  StreamSubscription? _completeSubscription;
 
   String? get _audioPath => widget.storyData['audioPath'] as String?;
 
@@ -1599,10 +1602,10 @@ class _StoryScreenState extends State<StoryScreen> with WidgetsBindingObserver {
 
   Future<void> _initAudio() async {
     if (_audioPath != null) {
-      _audioPlayer.onDurationChanged.listen((dur) {
+      _durationSubscription = _audioPlayer.onDurationChanged.listen((dur) {
         if (mounted) setState(() => _totalDurationMs = dur.inMilliseconds);
       });
-      _audioPlayer.onPositionChanged.listen((pos) {
+      _positionSubscription = _audioPlayer.onPositionChanged.listen((pos) {
         if (mounted) {
           setState(() {
             _currentPositionMs = pos.inMilliseconds;
@@ -1610,7 +1613,7 @@ class _StoryScreenState extends State<StoryScreen> with WidgetsBindingObserver {
           });
         }
       });
-      _audioPlayer.onPlayerComplete.listen((_) {
+      _completeSubscription = _audioPlayer.onPlayerComplete.listen((_) {
         if (mounted) {
           setState(() {
             _isPlaying = false;
@@ -1735,6 +1738,9 @@ class _StoryScreenState extends State<StoryScreen> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _fallbackTimer?.cancel();
+    _positionSubscription?.cancel();
+    _durationSubscription?.cancel();
+    _completeSubscription?.cancel();
     _audioPlayer.stop();
     _audioPlayer.dispose();
     _scrollController.dispose();

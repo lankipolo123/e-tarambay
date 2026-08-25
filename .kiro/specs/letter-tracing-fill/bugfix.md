@@ -1,5 +1,23 @@
 # Bugfix Requirements Document
 
+> **Status update (superseded):** The dual-source geometry bug described below was
+> real at the time this was written (the guide dot / scoring reference read
+> `LetterData.points`, while the student saw a separately-rendered font `Text`
+> glyph). It was not fixed the way this document proposed (a hand-authored
+> `ui.Path` per character via `PathMetrics`). Instead, a later, separate rework
+> (`.kiro/specs/trace-it-drag-fill/`) replaced the interaction model entirely with
+> a guided drag-to-fill mechanic: `_StrokeFillPainter` now renders the letter's
+> track/fill/guide directly from the same per-character stroke polylines
+> (`uppercaseStrokes`/`lowercaseStrokes`/`numberStrokes` in
+> `letter_tracing_data.dart`) that drive the drag gesture and completion — display
+> and interaction share one source of truth by construction, which resolves this
+> bug's root cause via a different mechanism than the one designed here. The old
+> `Text`-glyph + `LetterData.points`-scoring path (`_TracePainter`,
+> `_computeSmartScore`) still exists in `trace_it_screen.dart` but is effectively
+> dead code, reachable only as a fallback for a letter/number with no stroke data
+> (none currently exist). `test/letter_tracing_fill_bug_test.dart`'s assumptions
+> about what's displayed are consequently stale. Kept for historical context.
+
 ## Introduction
 
 In the E-Tarabay "Trace It" game (`lib/screens/trace_it_screen.dart`), students practice
